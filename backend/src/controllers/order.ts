@@ -3,14 +3,19 @@ import { faker } from '@faker-js/faker';
 import Product from '../models/product';
 import BadRequestError from '../errors/bad-request-error';
 
-export const createOrder = async (
+const createOrder = async (
   req: Request,
   res: Response,
   next: NextFunction,
 ) => {
   try {
     const {
-      items, total, payment, email, phone, address,
+      items,
+      total,
+      payment: _payment,
+      email: _email,
+      phone: _phone,
+      address: _address,
     } = req.body;
 
     const products = await Product.find({ _id: { $in: items } });
@@ -21,10 +26,8 @@ export const createOrder = async (
     }
 
     // Проверка что товар продаётся
-    for (const product of products) {
-      if (product.price === null) {
-        return next(new BadRequestError('Product not for sale'));
-      }
+    if (products.some((product) => product.price === null)) {
+      return next(new BadRequestError('Product not for sale'));
     }
 
     // Проверка что стоимость переданных товаров в сумме равна total
@@ -45,3 +48,5 @@ export const createOrder = async (
     return next(error);
   }
 };
+
+export default createOrder;

@@ -2,9 +2,9 @@ import { Request, Response, NextFunction } from 'express';
 
 export default function errorHandler(
   err: Error & { statusCode?: number },
-  req: Request,
+  _req: Request,
   res: Response,
-  next: NextFunction,
+  _next: NextFunction,
 ) {
   const { statusCode = 500, message } = err;
 

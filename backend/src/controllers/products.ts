@@ -5,14 +5,14 @@ import BadRequestError from '../errors/bad-request-error';
 import ConflictError from '../errors/conflict-error';
 
 export const getProducts = async (
-  req: Request,
+  _req: Request,
   res: Response,
   next: NextFunction,
 ) => {
   try {
     const products = await Product.find();
 
-    res.json({
+    return res.json({
       items: products,
       total: products.length,
     });
@@ -30,7 +30,7 @@ export const createProduct = async (
     const product = new Product(req.body);
     const saved = await product.save();
 
-    res.status(201).json(saved);
+    return res.status(201).json(saved);
   } catch (error) {
     if (error instanceof MongooseError.ValidationError) {
       return next(new BadRequestError(error.message));
